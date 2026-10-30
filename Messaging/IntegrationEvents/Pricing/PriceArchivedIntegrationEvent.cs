@@ -2,4 +2,4 @@
 
 namespace migApp.Shared.Messaging.IntegrationEvents.Pricing;
 
-public sealed record PriceArchivedIntegrationEvent(Guid ProductVariantId);
+public sealed record PriceArchivedIntegrationEvent(Guid PriceId);

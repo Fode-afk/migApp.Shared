@@ -41,6 +41,15 @@ public sealed record Error
     public static Error Unauthenticated(string code, string message) =>
         new(code, message, ErrorType.Unauthenticated);
 
+    public static Error PermissionDenied(string code, string message) =>
+        new(code, message, ErrorType.PermissionDenied);
+
+    public static Error Unavailable(string code, string message) =>
+        new(code, message, ErrorType.Unavailable);
+
+    public static Error Timeout(string code, string message) =>
+        new(code, message, ErrorType.Unauthenticated);
+
     public static Error Internal(string code, string message) =>
         new(code, message, ErrorType.Internal);
 }

@@ -8,20 +8,14 @@ public static class GrpcResultExtensions
 {
     public static void ThrowIfFailure(this IResult result)
     {
-        if (result.IsFailure)
-        {
-            var metadata = BuildMetadata(result.Error);
-            throw new RpcException(result.Error.Type.ToStatus(result.Error.Code), metadata);
-        }
+        if (result.IsFailure) 
+            throw new RpcException(result.Error.Type.ToStatus(result.Error.Code), BuildMetadata(result.Error));
     }
 
     public static T ThrowIfFailure<T>(this IResult<T> result)
     {
         if (result.IsFailure)
-        {
-            var metadata = BuildMetadata(result.Error);
-            throw new RpcException(result.Error.Type.ToStatus(result.Error.Code), metadata);
-        }
+            throw new RpcException(result.Error.Type.ToStatus(result.Error.Code), BuildMetadata(result.Error));
 
         return result.Value;
     }
@@ -34,6 +28,9 @@ public static class GrpcResultExtensions
             ErrorType.InvalidArgument => new Status(StatusCode.InvalidArgument, code),
             ErrorType.AlreadyExists => new Status(StatusCode.AlreadyExists, code),
             ErrorType.Unauthenticated => new Status(StatusCode.Unauthenticated, code),
+            ErrorType.PermissionDenied => new Status(StatusCode.PermissionDenied, code),
+            ErrorType.Unavailable => new Status(StatusCode.Unavailable, code),
+            ErrorType.Timeout => new Status(StatusCode.DeadlineExceeded, code),
             ErrorType.Internal => new Status(StatusCode.Internal, code),
             _ => new Status(StatusCode.Unknown, code)
         };

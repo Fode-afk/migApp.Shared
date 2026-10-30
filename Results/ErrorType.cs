@@ -7,5 +7,8 @@ public enum ErrorType
     InvalidArgument,
     AlreadyExists,
     Unauthenticated,
+    PermissionDenied,
+    Unavailable,
+    Timeout,
     Internal
 }

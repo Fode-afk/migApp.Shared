@@ -26,5 +26,5 @@ public class Result<T> : Result, IResult<T>
 
     public static Result<T> Ok(T value) => new(value);
 
-    public static Result<T> Fail(Error error) => new(error);
+    public static new Result<T> Fail(Error error) => new(error);
 }
