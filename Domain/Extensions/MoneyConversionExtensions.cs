@@ -17,4 +17,7 @@ public static class MoneyConversionExtensions
 
         return decimal.ToInt64(targetMinor);
     }
+
+    public static Money ConvertTo(this Money amount, Currency target, decimal rate) =>
+        Money.FromMinor(amount.ConvertToMinor(target, rate), target).Value;
 }

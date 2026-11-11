@@ -5,4 +5,5 @@ public enum SuspensionReason
     CategoryDeactivated,
     BrandDeactivated,
     VendorDeactivated,
+    VendorMarketsRestricted
 }
