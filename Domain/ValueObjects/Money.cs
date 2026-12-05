@@ -1,13 +1,11 @@
 ﻿using migApp.Shared.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
 using System;
 using System.Collections.Generic;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace migApp.Shared.Domain.ValueObjects;
 
-public sealed class Money : ValueObject, IComparable<Money>
+public sealed record Money : IComparable<Money>
 {
     public const decimal MaxAmount = 1_000_000_000_000m;
 
@@ -23,23 +21,23 @@ public sealed class Money : ValueObject, IComparable<Money>
     public decimal Amount { get; }
     public Currency Currency { get; }
 
-    public static IResult<Money> Create(decimal amount, Currency currency)
+    public static Result<Money> Create(decimal amount, Currency currency)
     {
         if (currency is null)
-            return Fail<Money>(MoneyErrors.CurrencyIsRequired());
+            return MoneyErrors.CurrencyIsRequired();
 
         if (amount < 0)
-            return Fail<Money>(MoneyErrors.AmountNegative());
+            return MoneyErrors.AmountNegative();
 
         if (amount > MaxAmount)
-            return Fail<Money>(MoneyErrors.AmountTooLarge());
+            return MoneyErrors.AmountTooLarge();
 
         var normalized = Normalize(amount, currency);
 
         if (normalized != amount)
-            return Fail<Money>(MoneyErrors.InvalidPrecision());
+            return MoneyErrors.InvalidPrecision();
 
-        return Ok(new Money(normalized, currency));
+        return new Money(normalized, currency);
     }
 
     private static decimal Normalize(decimal value, Currency currency) =>
@@ -48,20 +46,20 @@ public sealed class Money : ValueObject, IComparable<Money>
             currency.MinorUnits,
             MidpointRounding.ToEven);
 
-    public static IResult<Money> FromMinor(long minorAmount, Currency currency)
+    public static Result<Money> FromMinor(long minorAmount, Currency currency)
     {
         if (minorAmount < 0)
-            return Fail<Money>(MoneyErrors.AmountNegative());
+            return MoneyErrors.AmountNegative();
 
         return Create(minorAmount / currency.MinorFactor, currency);
     }
 
     public long ToMinor() => decimal.ToInt64(Amount * Currency.MinorFactor);
 
-    public IResult<IReadOnlyList<Money>> Split(int parts)
+    public Result<IReadOnlyList<Money>> Split(int parts)
     {
         if (parts <= 0)
-            return Fail<IReadOnlyList<Money>>(MoneyErrors.InvalidParts());
+            return MoneyErrors.InvalidParts();
        
         var minor = ToMinor();
 
@@ -76,7 +74,7 @@ public sealed class Money : ValueObject, IComparable<Money>
             result.Add(FromMinor(value, Currency).Value);
         }
 
-        return Ok(result);
+        return result;
     }
 
     public static Money operator +(Money left, Money right)
@@ -123,12 +121,6 @@ public sealed class Money : ValueObject, IComparable<Money>
         EnsureSameCurrency(this, other);
 
         return Amount.CompareTo(other.Amount);
-    }
-
-    public override IEnumerable<object> GetAtomicValues()
-    {
-        yield return Amount;
-        yield return Currency;
     }
 
     private static void EnsureSameCurrency(Money left, Money right)

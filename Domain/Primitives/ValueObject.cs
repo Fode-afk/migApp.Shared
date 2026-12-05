@@ -4,6 +4,8 @@ using System.Linq;
 
 namespace migApp.Shared.Domain.Primitives;
 
+// TODO: Consider deleting this and using a record type for value objects instead.
+// This class is only needed if you want to use a class for your value object instead of a record type.
 public abstract class ValueObject : IEquatable<ValueObject>
 {
     public abstract IEnumerable<object> GetAtomicValues();
@@ -20,17 +22,8 @@ public abstract class ValueObject : IEquatable<ValueObject>
     private bool ValuesAreEqual(ValueObject other) =>
         GetAtomicValues().SequenceEqual(other.GetAtomicValues());
 
-    public static bool operator ==(ValueObject? left, ValueObject? right)
-    {
-        if (left is null && right is null)
-            return true;
+    public static bool operator ==(ValueObject? left, ValueObject? right) =>
+        left is null ? right is null : left.Equals(right);
 
-        if (left is null || right is null)
-            return false;
-
-        return left.Equals(right);
-    }
-
-    public static bool operator !=(ValueObject? left, ValueObject? right) =>
-        !(left == right);
+    public static bool operator !=(ValueObject? left, ValueObject? right) => !(left == right);
 }

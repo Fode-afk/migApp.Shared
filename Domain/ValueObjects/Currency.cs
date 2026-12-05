@@ -1,13 +1,11 @@
 ﻿using migApp.Shared.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
 using System.Collections.Generic;
 using System.Linq;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace migApp.Shared.Domain.ValueObjects;
 
-public sealed class Currency : ValueObject
+public sealed record Currency
 {
     private Currency() { }
     private Currency(string code, int minorUnits)
@@ -40,24 +38,19 @@ public sealed class Currency : ValueObject
         new[] { USD, EUR, BYN, RUB }.ToDictionary(c => c.Code);
     public static IReadOnlyCollection<Currency> All => [.. _supported.Values];
 
-    public static IResult<Currency> Create(string code)
+    public static Result<Currency> Create(string code)
     {
         if (string.IsNullOrWhiteSpace(code))
-            return Fail<Currency>(CurrencyErrors.CodeIsRequired());
+            return CurrencyErrors.CodeIsRequired();
 
         code = code.Trim();
 
         if (code.Length != CodeLength || !code.All(char.IsAsciiLetter))
-            return Fail<Currency>(CurrencyErrors.InvalidFormat());
+            return CurrencyErrors.InvalidFormat();
 
         return _supported.TryGetValue(code.ToUpperInvariant(), out var currency)
-            ? Ok(currency)
-            : Fail<Currency>(CurrencyErrors.UnsupportedCurrency());
-    }
-
-    public override IEnumerable<object> GetAtomicValues()
-    {
-        yield return Code;
+            ? currency
+            : CurrencyErrors.UnsupportedCurrency();
     }
 
     public override string ToString() => Code;

@@ -9,6 +9,8 @@ public enum ErrorType
     Unauthenticated,
     PermissionDenied,
     Unavailable,
+    FailedPrecondition,
     Timeout,
+    Aborted,
     Internal
 }

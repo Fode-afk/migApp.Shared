@@ -13,7 +13,7 @@ public sealed record Error
         Code = code;
         Message = message;
         Type = type;
-        Metadata = metadata;
+        Metadata = metadata ?? new Dictionary<string, object>();
     }
 
     public string Code { get; }
@@ -48,7 +48,10 @@ public sealed record Error
         new(code, message, ErrorType.Unavailable);
 
     public static Error Timeout(string code, string message) =>
-        new(code, message, ErrorType.Unauthenticated);
+        new(code, message, ErrorType.Timeout);
+
+    public static Error Aborted(string code, string message) =>
+        new(code, message, ErrorType.Aborted);
 
     public static Error Internal(string code, string message) =>
         new(code, message, ErrorType.Internal);

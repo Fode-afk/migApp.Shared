@@ -1,13 +1,11 @@
 ﻿using migApp.Shared.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
 using System.Collections.Generic;
 using System.Linq;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace migApp.Shared.Domain.ValueObjects;
 
-public sealed class Market : ValueObject
+public sealed record Market
 {
     public const int CodeLength = 2;
 
@@ -31,22 +29,20 @@ public sealed class Market : ValueObject
 
     public static IReadOnlyCollection<Market> All => [.. _supported.Values];
 
-    public static IResult<Market> Create(string code)
+    public static Result<Market> Create(string code)
     {
         if (string.IsNullOrWhiteSpace(code))
-            return Fail<Market>(MarketErrors.CodeIsRequired());
+            return MarketErrors.CodeIsRequired();
 
         code = code.Trim();
 
         if (code.Length != CodeLength || !code.All(char.IsAsciiLetter))
-            return Fail<Market>(MarketErrors.InvalidFormat());
+            return MarketErrors.InvalidFormat();
 
         return _supported.TryGetValue(code.ToUpperInvariant(), out var market)
-            ? Ok(market)
-            : Fail<Market>(MarketErrors.UnsupportedMarket());
+            ? market
+            : MarketErrors.UnsupportedMarket();
     }
-
-    public override IEnumerable<object> GetAtomicValues() => [Code];
 
     public override string ToString() => Code;
     public static implicit operator string(Market market) => market.ToString();
