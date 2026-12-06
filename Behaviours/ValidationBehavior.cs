@@ -2,17 +2,30 @@
 using MediatR;
 using migApp.Shared.Domain.Errors;
 using migApp.Shared.Results;
+using migApp.Shared.Validation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using static migApp.Shared.Results.ErrorMetadataKeys;
 
 namespace migApp.Shared.Behaviours;
 
-public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators) : IPipelineBehavior<TRequest, TResponse>
-    where TResponse : IResult
+public sealed class ValidationBehavior<TRequest, TResponse>(
+    IEnumerable<IValidator<TRequest>> validators) : IPipelineBehavior<TRequest, TResponse>
+    where TResponse : Result
 {
+    private static readonly Dictionary<string, string> MetadataKeyMap = new()
+    {
+        ["MinLength"] = Min,
+        ["MaxLength"] = Max,
+        ["From"] = Min,
+        ["To"] = Max,
+        ["ComparisonValue"] = Limit
+    };
+
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
@@ -27,46 +40,55 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
         var failures = validationResults
             .SelectMany(r => r.Errors)
             .Where(f => f is not null)
+            .Select(ToValidationFailure)
             .ToList();
 
         if (failures.Count == 0)
             return await next(cancellationToken);
 
-        var errorsDictionary = failures
-            .GroupBy(f => f.PropertyName)
-            .ToDictionary(
-                g => g.Key,
-                g => g.Select(f => f.ErrorCode).ToArray());
+        var error = Error.Validation(CommonErrorCodes.ValidationFailed, failures);
 
-        var error = Error.Validation(
-            CommonErrorCodes.ValidationFailed,
-            new Dictionary<string, object>
-            {
-                ["Errors"] = errorsDictionary
-            });
-
-        return CreateFailure<TResponse>(error);
+        return FailureFactory.Create(error);
     }
 
-    private static TResponse CreateFailure<TResponse>(Error error)
-        where TResponse : IResult
+    private static ValidationFailure ToValidationFailure(FluentValidation.Results.ValidationFailure failure)
     {
-        var responseType = typeof(TResponse);
+        Dictionary<string, object>? metadata = null;
 
-        if (!responseType.IsGenericType)
+        if (failure.FormattedMessagePlaceholderValues is { } placeholders)
         {
-            var failMethod = typeof(Result).GetMethod(nameof(Result.Fail), BindingFlags.Public | BindingFlags.Static)!;
-            var result = failMethod.Invoke(null, [error])!;
-            return (TResponse)result;
+            foreach (var (key, value) in placeholders)
+            {
+                if (!MetadataKeyMap.TryGetValue(key, out var mappedKey))
+                    continue;
+
+                if (key == "MinLength" && value is 0)
+                    continue;
+
+                (metadata ??= [])[mappedKey] = value;
+            }
         }
 
-        var genericArg = responseType.GetGenericArguments()[0];
-        var resultType = typeof(Result<>).MakeGenericType(genericArg);
+        return new ValidationFailure(
+            FieldNames.ToCamelPath(failure.PropertyName),
+            failure.ErrorCode,
+            metadata);
+    }
 
-        var failGenericMethod = resultType.GetMethod(nameof(Result<>.Fail),
-            BindingFlags.Public | BindingFlags.Static)!;
+    private static class FailureFactory
+    {
+        public static readonly Func<Error, TResponse> Create = Build();
 
-        var failResult = failGenericMethod.Invoke(null, [error])!;
-        return (TResponse)failResult;
+        private static Func<Error, TResponse> Build()
+        {
+            var method = typeof(TResponse).GetMethod(
+                nameof(Result.Fail),
+                BindingFlags.Public | BindingFlags.Static,
+                [typeof(Error)])
+                ?? throw new InvalidOperationException(
+                    $"{typeof(TResponse).Name} has no public static Fail(Error).");
+
+            return method.CreateDelegate<Func<Error, TResponse>>();
+        }
     }
 }

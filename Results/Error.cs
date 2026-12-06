@@ -1,9 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using migApp.Shared.Validation;
+using System.Collections.Generic;
 
 namespace migApp.Shared.Results;
 
 public sealed record Error
 {
+    public const string ValidationErrorsKey = "Errors";
+
     internal Error(
         string code,
         string message,
@@ -13,27 +16,33 @@ public sealed record Error
         Code = code;
         Message = message;
         Type = type;
-        Metadata = metadata ?? new Dictionary<string, object>();
+        Metadata = metadata ?? EmptyMetadata;
     }
 
     public string Code { get; }
     public string Message { get; }
     public ErrorType Type { get; }
     public IReadOnlyDictionary<string, object> Metadata { get; }
+    private static readonly IReadOnlyDictionary<string, object> EmptyMetadata =
+        new Dictionary<string, object>();
 
 
     public static readonly Error None = new(string.Empty, string.Empty, ErrorType.None);
 
     public static Error Validation(
         string code,
-        IReadOnlyDictionary<string, object> metadata) =>
-            new(code, "Invalid argument", ErrorType.InvalidArgument, metadata);
+        IReadOnlyCollection<ValidationFailure> failures) =>
+        new(code, "Invalid argument", ErrorType.InvalidArgument,
+            new Dictionary<string, object> { [ValidationErrorsKey] = failures });
 
     public static Error NotFound(string code, string message) =>
         new(code, message, ErrorType.NotFound);
 
-    public static Error InvalidArgument(string code, string message) =>
-        new(code, message, ErrorType.InvalidArgument);
+    public static Error InvalidArgument(
+        string code, 
+        string message,
+        IReadOnlyDictionary<string, object> metadata = null) =>
+        new(code, message, ErrorType.InvalidArgument, metadata);
 
     public static Error AlreadyExists(string code, string message) =>
         new(code, message, ErrorType.AlreadyExists);
@@ -46,6 +55,12 @@ public sealed record Error
 
     public static Error Unavailable(string code, string message) =>
         new(code, message, ErrorType.Unavailable);
+
+    public static Error FailedPrecondition(
+        string code, 
+        string message, 
+        IReadOnlyDictionary<string, object> metadata = null) =>
+        new(code, message, ErrorType.FailedPrecondition, metadata);
 
     public static Error Timeout(string code, string message) =>
         new(code, message, ErrorType.Timeout);

@@ -1,5 +1,6 @@
 ﻿using Grpc.Core;
 using migApp.Shared.Results;
+using System.Linq;
 using System.Text.Json;
 
 namespace migApp.Shared.Grpc;
@@ -36,20 +37,21 @@ public static class GrpcResultExtensions
         };
     }
 
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     private static Metadata BuildMetadata(Error error)
     {
-        var metadata = new Metadata
-        {
-            { "error-code", error.Code }
-        };
+        var metadata = new Metadata { { "error-code", error.Code } };
 
-        if (error.Type == ErrorType.InvalidArgument &&
-            error.Metadata != null &&
-            error.Metadata.TryGetValue("Errors", out var validationErrors))
-        {
-            var json = JsonSerializer.Serialize(validationErrors);
-            metadata.Add("validation-errors-bin", System.Text.Encoding.UTF8.GetBytes(json));
-        }
+        if (error.Metadata.TryGetValue(Error.ValidationErrorsKey, out var failures))
+            metadata.Add("validation-errors-bin", JsonSerializer.SerializeToUtf8Bytes(failures, JsonOptions));
+
+        var details = error.Metadata
+            .Where(p => p.Key != Error.ValidationErrorsKey)
+            .ToDictionary(p => p.Key, p => p.Value);
+
+        if (details.Count > 0)
+            metadata.Add("error-details-bin", JsonSerializer.SerializeToUtf8Bytes(details, JsonOptions));
 
         return metadata;
     }
