@@ -2,4 +2,4 @@
 
 namespace migApp.Shared.Messaging.IntegrationEvents.Brands;
 
-public sealed record BrandDeletedIntegrationEvent(Guid BrandId);
+public sealed record BrandDeletedIntegrationEvent(Guid BrandId, long Version);

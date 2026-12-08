@@ -17,7 +17,7 @@ public sealed class JsonFusionCacheSerializer : IFusionCacheSerializer
   
     public byte[] Serialize<T>(T? obj)
     {
-        if (obj == null) return Array.Empty<byte>();
+        if (obj == null) return [];
         return JsonSerializer.SerializeToUtf8Bytes(obj, _options);
     }
 

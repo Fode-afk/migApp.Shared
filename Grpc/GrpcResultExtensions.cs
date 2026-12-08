@@ -19,9 +19,8 @@ public static class GrpcResultExtensions
         return result.Value;
     }
 
-    private static Status ToStatus(this ErrorType errorType, string code)
-    {
-        return errorType switch
+    private static Status ToStatus(this ErrorType errorType, string code) =>
+        errorType switch
         {
             ErrorType.NotFound => new Status(StatusCode.NotFound, code),
             ErrorType.InvalidArgument => new Status(StatusCode.InvalidArgument, code),
@@ -35,7 +34,6 @@ public static class GrpcResultExtensions
             ErrorType.Internal => new Status(StatusCode.Internal, code),
             _ => new Status(StatusCode.Unknown, code)
         };
-    }
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 

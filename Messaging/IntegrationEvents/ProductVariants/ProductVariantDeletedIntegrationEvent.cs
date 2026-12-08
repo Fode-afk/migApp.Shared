@@ -4,4 +4,5 @@ namespace migApp.Shared.Messaging.IntegrationEvents.ProductVariants;
 
 public sealed record ProductVariantDeletedIntegrationEvent(
     Guid ProductVariantId,
-    Guid ProductId);
+    Guid ProductId,
+    long Version);

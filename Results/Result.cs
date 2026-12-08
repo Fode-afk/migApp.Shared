@@ -8,10 +8,7 @@ public class Result : IResult
     public bool IsSuccess => Error.Type == ErrorType.None;
     public bool IsFailure => !IsSuccess;
 
-    protected Result(Error error)
-    { 
-        Error = error;
-    }
+    protected Result(Error error) => Error = error;
 
     public static Result Ok() => new(Error.None);
 

@@ -22,8 +22,7 @@ public class GrpcExceptionInterceptor(ILogger<GrpcExceptionInterceptor> logger) 
         {
             throw new RpcException(new Status(
                 StatusCode.Cancelled,
-                "Client cancelled the request"
-            ));
+                "Client cancelled the request"));
         }
         catch (Exception ex)
         {
@@ -31,8 +30,7 @@ public class GrpcExceptionInterceptor(ILogger<GrpcExceptionInterceptor> logger) 
 
             throw new RpcException(new Status(
                 StatusCode.Internal,
-                "Internal server error"
-            ));
+                "Internal server error"));
         }
     }
 }

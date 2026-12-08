@@ -13,9 +13,9 @@ public sealed class ValidationCollector
 
     public void Add(string field, Error error) =>
         _failures.Add(new ValidationFailure(
-        FieldNames.ToCamelPath(field),
-        error.Code,
-        error.Metadata.Count > 0 ? error.Metadata : null));
+            FieldNames.ToCamelPath(field),
+            error.Code,
+            error.Metadata.Count > 0 ? error.Metadata : null));
 
     public T? Validate<T>(string field, Result<T> result) where T : class
     {
