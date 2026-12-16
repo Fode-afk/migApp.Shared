@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Formatting.Json;
 using System;
@@ -11,9 +12,6 @@ public static class SerilogExtensions
     public static IHostBuilder UseMigAppSerilog(this IHostBuilder host, string serviceName) =>
         host.UseSerilog((ctx, services, config) =>
         {
-            var otlpEndpoint = ctx.Configuration["Otlp:Endpoint"]
-                ?? throw new InvalidOperationException("Otlp:Endpoint is not configured");
-
             config
                 .ReadFrom.Configuration(ctx.Configuration)
                 .ReadFrom.Services(services)
@@ -21,10 +19,21 @@ public static class SerilogExtensions
                 .Enrich.WithMachineName()
                 .Enrich.WithThreadId()
                 .Enrich.WithProperty("ServiceName", serviceName)
-                .WriteTo.Async(a => a.Console(new JsonFormatter()),
+                .WriteTo.Async(
+                    a => a.Console(new JsonFormatter()),
                     bufferSize: 10000,
-                    blockWhenFull: false)
-                .WriteTo.Async(a => a.OpenTelemetry(opts =>
+                    blockWhenFull: false);
+
+            if (!ctx.Configuration.GetValue("Observability:OtlpExporterEnabled", defaultValue: true))
+                return;
+
+            var otlpEndpoint = ctx.Configuration["Otlp:Endpoint"];
+
+            if (string.IsNullOrWhiteSpace(otlpEndpoint))
+                throw new InvalidOperationException("Otlp:Endpoint is not configured while OTLP exporter is enabled.");
+
+            config.WriteTo.Async(
+                a => a.OpenTelemetry(opts =>
                 {
                     opts.Endpoint = otlpEndpoint;
                     opts.ResourceAttributes = new Dictionary<string, object>
@@ -32,7 +41,7 @@ public static class SerilogExtensions
                         ["service.name"] = serviceName
                     };
                 }),
-                    bufferSize: 10000,
-                    blockWhenFull: false);
+                bufferSize: 10000,
+                blockWhenFull: false);
         });
 }

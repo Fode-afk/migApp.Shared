@@ -6,6 +6,8 @@ namespace migApp.Shared.Domain.ValueObjects;
 
 public sealed record Quantity : IComparable<Quantity>
 {
+    public static readonly Quantity Zero = new(0);
+
     public int Value { get; }
     private Quantity(int value) => Value = value;
 
