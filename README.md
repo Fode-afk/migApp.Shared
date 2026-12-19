@@ -21,6 +21,8 @@ Shared building blocks and cross-cutting components for the **MigApp** ecosystem
   - [Logging](#logging)
 - [Build](#build)
 - [Related Projects](#related-projects)
+- [Project Resources](#project-resources)
+- [License](#license)
 
 ## Overview
 
@@ -316,6 +318,19 @@ dotnet build migApp.Shared.sln --configuration Release --no-restore
 
 - [migApp.Contracts](https://github.com/Fode-afk/migApp.Contracts) — shared API contracts, including Protocol Buffers definitions for gRPC services.
 - [CartService](https://github.com/Fode-afk/CartService) — shopping cart microservice for the MigApp marketplace.
+
+## Project Resources
+
+- [Contributing Guidelines](CONTRIBUTING.md) — guidelines for contributing to the project.
+- [Security Policy](SECURITY.md) — instructions for reporting security vulnerabilities.
+- [Code Owners](.github/CODEOWNERS) — repository ownership configuration.
+- [Issue Templates](.github/ISSUE_TEMPLATE/) — templates for bug reports and feature requests.
+- [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md) — guidelines for submitting pull requests.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
