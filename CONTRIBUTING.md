@@ -2,23 +2,23 @@
 
 Thank you for your interest in contributing to **migApp.Shared**!
 
-This document describes the guidelines for proposing changes, reporting issues, and contributing code to the project.
+This document describes the contribution workflow and guidelines for maintaining the shared library.
 
 ## Getting Started
 
-Before making changes:
-
-1. Read the [README](README.md) to understand the project's purpose and structure.
-2. Check existing [issues](https://github.com/Fode-afk/migApp.Shared/issues) to avoid duplicate work.
-3. Fork the repository or create a branch from `main` if you have write access.
+1. Fork the repository or clone it locally.
+2. Create a dedicated branch for your changes.
+3. Make your changes following the existing project structure and coding conventions.
+4. Build the solution to verify that everything compiles.
+5. Open a Pull Request targeting the `main` branch.
 
 ## Development Environment
 
-Make sure you have installed:
+Before contributing, make sure you have:
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - Git
-- An IDE or editor that supports C# development.
+- An IDE or editor with C# support (Visual Studio, Rider, or VS Code).
 
 Clone the repository:
 
@@ -39,92 +39,75 @@ Build the solution:
 dotnet build migApp.Shared.sln --configuration Release
 ```
 
-All changes must build successfully before a Pull Request is submitted.
+## Branching Guidelines
 
-## Branching
+Create a separate branch for each change.
 
-Create a separate branch for each change. Suggested naming conventions:
+Suggested branch naming conventions:
 
 | Prefix | Purpose |
 |---|---|
 | `feature/` | New functionality |
 | `fix/` | Bug fixes |
-| `refactor/` | Code improvements without intended behavior changes |
 | `docs/` | Documentation changes |
+| `refactor/` | Code improvements without behavior changes |
 | `chore/` | Maintenance and configuration changes |
 
 Examples:
 
 ```text
-feature/add-domain-specification
-fix/result-metadata-handling
-refactor/grpc-error-mapping
+feature/add-domain-events
+fix/result-error-mapping
 docs/update-readme
+refactor/grpc-error-handling
 ```
-
-Do not commit directly to `main`. Changes should be submitted through Pull Requests.
 
 ## Coding Guidelines
 
-Please follow these general principles:
+Please follow these principles when contributing:
 
-- Follow the existing code style and naming conventions.
-- Prefer clear, maintainable, and straightforward implementations.
+- Follow the existing C# coding style and project conventions.
+- Prefer clear, descriptive names for types, methods, and properties.
+- Keep implementations focused and avoid unnecessary abstractions.
+- Preserve backward compatibility whenever possible.
+- Avoid introducing dependencies unless they provide clear value.
 - Keep shared components generic and independent of service-specific business logic.
-- Avoid introducing unnecessary dependencies.
-- Use asynchronous APIs where appropriate.
-- Preserve nullable reference type annotations and existing public API conventions.
-- Keep changes focused on a single concern.
+- Use nullable reference types and appropriate validation where applicable.
+- Add or update XML documentation for public APIs when it improves clarity.
 
-## Compatibility Considerations
+## Pull Request Guidelines
 
-Since `migApp.Shared` is consumed by multiple services, changes to shared components can affect several repositories.
+Before opening a Pull Request:
 
-When modifying existing functionality:
+- Ensure the solution builds successfully.
+- Review your changes for unnecessary files or unrelated modifications.
+- Update documentation when public APIs or behavior change.
+- Explain the purpose and motivation behind your changes.
 
-- Avoid breaking changes unless they are necessary.
-- Consider the impact on existing consumers.
-- Preserve existing public APIs whenever possible.
-- Clearly document breaking changes in the Pull Request description.
-- Prefer additive changes when they can achieve the intended result.
+A Pull Request should include:
 
-Changes to domain primitives, Result types, messaging abstractions, and gRPC error handling should receive particular attention because they may affect multiple services.
+- A clear and descriptive title.
+- A summary of the changes.
+- The reason for the changes.
+- Any relevant implementation details or compatibility considerations.
 
-## Pull Request Process
+All Pull Requests must target `main` and pass the required GitHub Actions checks before merging.
 
-1. Create a branch for your changes.
-2. Implement the changes and build the solution.
-3. Review your changes for unintended modifications.
-4. Push your branch to GitHub.
-5. Open a Pull Request targeting `main`.
-6. Provide a clear description of the changes and their impact.
+## Compatibility
 
-Every Pull Request should:
+Because this library is shared across multiple services, changes should be evaluated for their impact on existing consumers.
 
-- Explain what was changed and why.
-- Describe any relevant compatibility considerations.
-- Reference related issues, if applicable.
-- Include examples when introducing or changing public APIs.
-- Pass the required GitHub Actions checks.
+In particular:
 
-The `Build and validate shared library` workflow must pass before merging.
+- Avoid breaking public APIs without a clear reason.
+- Consider all consuming services before changing shared abstractions.
+- Document breaking changes explicitly.
+- Prefer additive changes when possible.
 
-## Reporting Issues
+## Questions and Issues
 
-If you find a bug or have a feature request, please open an issue in the repository:
+If you find a bug or have an idea for an improvement, please open an issue in the repository.
 
-https://github.com/Fode-afk/migApp.Shared/issues
+For security-related concerns, follow the instructions in [SECURITY.md](SECURITY.md).
 
-Include enough information to understand the problem:
-
-- A clear description of the issue.
-- Steps to reproduce it, when applicable.
-- Expected and actual behavior.
-- Relevant code snippets or error messages.
-- The affected .NET version.
-
-## Questions and Discussions
-
-For questions, suggestions, or discussions about the project, feel free to open an issue.
-
-Thank you for helping improve **migApp.Shared**!
+Thank you for helping improve migApp.Shared!
