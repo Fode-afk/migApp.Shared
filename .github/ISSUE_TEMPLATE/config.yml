@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/Fode-afk/migApp.Shared/security/advisories/new
+    about: Please report security vulnerabilities privately instead of creating a public issue.
